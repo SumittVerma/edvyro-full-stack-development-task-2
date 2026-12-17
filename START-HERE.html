@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REST API and Persistent Data - EdVyro project pack</title>
+<style>
+:root{--ink:#20152b;--copy:#4f5869;--accent:#6d28d9;--soft:#f4effc;--line:#e4dcef}
+*{box-sizing:border-box}
+body{margin:0;background:#faf8fd;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:min(860px,calc(100% - 28px));margin:28px auto 56px}
+header{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+header svg{width:46px;height:46px;flex:none}
+header span{font-weight:800;color:#4c1d95;letter-spacing:.01em}
+article{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,42px)}
+.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(1.9rem,5.5vw,2.8rem);line-height:1.08;margin:8px 0 12px;text-wrap:balance}
+h2{font-size:1.2rem;margin:34px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+p,li,td{color:var(--copy)}
+strong{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chips span{padding:6px 11px;border-radius:999px;background:var(--soft);color:#4c1d95;font-weight:700;font-size:.85rem}
+.brief{background:var(--soft);border-radius:16px;padding:4px 20px;border-left:4px solid var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{width:38%;word-break:break-word}
+code{font:600 .86rem ui-monospace,Consolas,monospace;color:#3b0764}
+ol,ul{padding-left:22px} li{margin:6px 0}
+.checklist li::marker{content:"\2610  ";color:var(--accent)}
+.submit{border:2px solid var(--accent);border-radius:16px;padding:6px 20px}
+footer{margin-top:22px;font-size:.85rem;color:#6b7280}
+footer a,article a{color:var(--accent)}
+@media print{body{background:#fff}main{width:100%;margin:0}article{border:0;padding:0}h2{break-after:avoid}}
+</style></head>
+<body><main>
+<header><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="#1364d8"><path d="M2 12c0-4.714 0-7.071 1.464-8.536C4.93 2 7.286 2 12 2s7.071 0 8.535 1.464C22 4.93 22 7.286 22 12s0 7.071-1.465 8.535C19.072 22 16.714 22 12 22s-7.071 0-8.536-1.465C2 19.072 2 16.714 2 12" opacity=".5"/><path d="M13.488 6.446a.75.75 0 0 1 .53.918l-2.588 9.66a.75.75 0 0 1-1.449-.389l2.589-9.659a.75.75 0 0 1 .918-.53M14.97 8.47a.75.75 0 0 1 1.06 0l.209.208c.635.635 1.165 1.165 1.529 1.642c.384.504.654 1.036.654 1.68s-.27 1.176-.654 1.68c-.364.477-.894 1.007-1.53 1.642l-.208.208a.75.75 0 1 1-1.06-1.06l.171-.172c.682-.682 1.139-1.14 1.434-1.528c.283-.37.347-.586.347-.77s-.064-.4-.347-.77c-.295-.387-.752-.846-1.434-1.528l-.171-.172a.75.75 0 0 1 0-1.06m-7 0a.75.75 0 0 1 1.06 1.06l-.171.172c-.682.682-1.138 1.14-1.434 1.528c-.283.37-.346.586-.346.77s.063.4.346.77c.296.387.752.846 1.434 1.528l.172.172a.75.75 0 1 1-1.061 1.06l-.208-.208c-.636-.635-1.166-1.165-1.53-1.642c-.384-.504-.653-1.036-.653-1.68s.27-1.176.653-1.68c.364-.477.894-1.007 1.53-1.642z"/></g></svg>
+<span>EdVyro project pack</span></header>
+<article>
+<div class="eyebrow">Full Stack Development &middot; Task 2</div>
+<h1>REST API and Persistent Data</h1>
+<p>Create a Node.js and Express API for internship records with validation, pagination, and PostgreSQL or SQLite persistence.</p>
+<div class="chips"><span>Beginner-friendly</span><span>4–6 hours</span><span>16 files</span><span>Pack 2026.12</span></div>
+<h2>The brief</h2>
+<div class="brief"><p>The board from Task 1 reads a static JSON file. The team now needs to add, edit and close internships without editing files by hand.</p><p>Build the REST API behind it: list with search, filters and pages; detail; create; update; delete. Every response uses the same envelope, every bad input gets a clear 400, and the data lives in SQLite.</p></div>
+<h2>What is in this pack</h2>
+<table><tr><td><code>package.json</code></td><td>npm scripts: start, dev (auto-restart), seed, test. One dependency: Express.</td></tr><tr><td><code>src/app.js</code></td><td>Express app with the envelope helpers and error handling done; the five endpoints are TODOs.</td></tr><tr><td><code>src/validate.js</code></td><td>Validation rules to finish (unknown and missing fields are done as examples).</td></tr><tr><td><code>src/db.js</code></td><td>Opens SQLite with the built-in node:sqlite module and seeds it in a transaction.</td></tr><tr><td><code>src/server.js</code></td><td>Starts the API on PORT (default 4000).</td></tr><tr><td><code>db/schema.sql</code></td><td>Schema with CHECK constraints, a unique rule for applications and two indexes.</td></tr><tr><td><code>db/seed.js</code></td><td>npm run seed: loads the records into data/board.db.</td></tr><tr><td><code>data/internships.json</code></td><td>24 fictional internship records (same as Task 1).</td></tr><tr><td><code>reference/internship-board-sample.sql</code></td><td>The original EdVyro sample schema, for comparison.</td></tr><tr><td><code>test/api.test.js</code></td><td>13 node:test checks: envelope, paging, filters, validation, 404, 409, PATCH, DELETE, bad JSON.</td></tr><tr><td><code>requests.http</code></td><td>Ready-made requests for the VS Code REST Client (good and bad cases).</td></tr><tr><td><code>curl_examples.sh</code></td><td>The same requests with curl.</td></tr><tr><td><code>api_contract.md</code></td><td>The API contract: envelope, endpoints, status codes and field rules.</td></tr><tr><td><code>.env.example</code></td><td>Environment variables (no secrets in this task).</td></tr><tr><td><code>.gitignore</code></td><td>Keeps node_modules, the database file and .env out of Git.</td></tr><tr><td><code>README_template.md</code></td><td>README structure: setup, seed, run, test, examples.</td></tr></table>
+<h2>Start here: your first hour</h2>
+<ol><li>Read <code>api_contract.md</code>: it is the spec the tests check.</li><li>Run <code>npm install</code>, <code>npm run seed</code>, <code>npm test</code> (most tests fail at first).</li><li>Finish <code>validate.js</code>, then the endpoints in <code>src/app.js</code> one by one.</li><li>Try every request in <code>requests.http</code> and paste real responses into your README.</li><li>Push to GitHub without <code>node_modules</code> or the .db file.</li></ol>
+<h2>Passing checklist</h2>
+<p>The reviewer checks each of these. Tick them off before you submit.</p>
+<ul class="checklist"><li>Define the internship data model and API response format.</li><li>Implement list, detail, create, update, and delete endpoints.</li><li>Validate inputs and return consistent status codes and errors.</li><li>Put your work and a short explanation in one public or view-only link.</li></ul>
+<h2>What strong work looks like</h2>
+<ul><li>All 13 tests pass.</li><li>Every query uses ? placeholders.</li><li>One error shape everywhere; no stack traces sent to clients.</li><li>README with setup, seed command, example requests and responses.</li><li>Sensible status codes (201, 204, 404, 409).</li></ul>
+<h2>Common mistakes</h2>
+<ul><li>Building SQL with template strings that contain request values.</li><li>Returning 200 with an error message inside.</li><li>Accepting any field the client sends.</li><li>Forgetting the total count, so the front end cannot page.</li><li>Committing node_modules or the database.</li></ul>
+<h2>Free tools that work for this task</h2><p>Node.js 22.13+, Express 5, node:sqlite (built in), VS Code REST Client, Postman or Bruno, DB Browser for SQLite.</p>
+<h2>What to submit</h2>
+<div class="submit"><p><strong>Deliverable:</strong> GitHub repository with setup instructions, schema, seed data, and API examples.</p><p>Submit one public or view-only link. Put supporting files in the same repository, folder, or project page so one link is enough.</p>
+<p>Videos go on Google Drive shared as &ldquo;Anyone with the link&rdquo;. YouTube links are not accepted.</p></div>
+<footer><p>Every person, company, product and number in this pack is fictional and made by EdVyro for practice.
+You may use these files in your submission and your portfolio. Online guide for this task:
+<a href="https://edvyro.in/datasets/task-kits/full-stack-development-task-2.html">https://edvyro.in/datasets/task-kits/full-stack-development-task-2.html</a></p><p>Track icon: Solar Icons by 480 Design, CC BY 4.0.</p></footer>
+</article></main></body></html>
