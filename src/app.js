@@ -2,8 +2,11 @@
 'use strict';
 
 const express = require('express');
+const path = require('node:path');
 const { validateInternship } = require('./validate');
 const { toRow, COLUMNS } = require('./db');
+const { securityHeaders } = require('./security');
+const { applicationsRouter } = require('./applications');
 
 const PAGE_SIZE_DEFAULT = 10;
 const PAGE_SIZE_MAX = 50;
@@ -36,6 +39,7 @@ function fail(code, message, details) {
 
 function toApi(row) {
   if (!row) return null;
+
   return {
     ...row,
     skills: JSON.parse(row.skills),
@@ -43,9 +47,23 @@ function toApi(row) {
   };
 }
 
-function createApp(db) {
+function createApp(db, options = {}) {
   const app = express();
-  app.use(express.json());
+
+  // Security settings
+  app.disable('x-powered-by');
+  app.use(securityHeaders());
+
+  // Request body size limit
+  app.use(express.json({ limit: '20kb' }));
+
+  // Serve frontend files
+  app.use(express.static(path.join(__dirname, '..', 'public')));
+
+  // Application submission route
+  app.use(applicationsRouter(db, {
+    limit: options.applyLimit
+  }));
 
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
@@ -58,18 +76,26 @@ function createApp(db) {
       ? PAGE_SIZE_DEFAULT
       : Number(req.query.pageSize);
 
-    if (!Number.isInteger(page) || page < 1 ||
-        !Number.isInteger(pageSize) || pageSize < 1 || pageSize > PAGE_SIZE_MAX) {
-      return res.status(400).json(fail('VALIDATION_ERROR', 'Invalid page or pageSize'));
+    if (
+      !Number.isInteger(page) || page < 1 ||
+      !Number.isInteger(pageSize) || pageSize < 1 ||
+      pageSize > PAGE_SIZE_MAX
+    ) {
+      return res.status(400).json(
+        fail('VALIDATION_ERROR', 'Invalid page or pageSize')
+      );
     }
 
     const conditions = [];
     const params = [];
 
     if (req.query.q) {
-     conditions.push('(LOWER(title) LIKE ? OR LOWER(domain) LIKE ? OR LOWER(id) LIKE ? OR LOWER(skills) LIKE ?)');
-const q = `%${String(req.query.q).toLowerCase()}%`;
-params.push(q, q, q, q);
+      conditions.push(
+        '(LOWER(title) LIKE ? OR LOWER(domain) LIKE ? OR LOWER(id) LIKE ? OR LOWER(skills) LIKE ?)'
+      );
+
+      const q = `%${String(req.query.q).toLowerCase()}%`;
+      params.push(q, q, q, q);
     }
 
     if (req.query.domain) {
@@ -82,7 +108,9 @@ params.push(q, q, q, q);
       params.push(req.query.mode);
     }
 
-    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const where = conditions.length
+      ? `WHERE ${conditions.join(' AND ')}`
+      : '';
 
     const count = db.prepare(
       `SELECT COUNT(*) AS total FROM internships ${where}`
@@ -107,7 +135,9 @@ params.push(q, q, q, q);
     ).get(req.params.id);
 
     if (!row) {
-      return res.status(404).json(fail('NOT_FOUND', 'Internship not found'));
+      return res.status(404).json(
+        fail('NOT_FOUND', 'Internship not found')
+      );
     }
 
     res.json(ok(toApi(row)));
@@ -118,7 +148,9 @@ params.push(q, q, q, q);
     const errors = validateInternship(req.body);
 
     if (errors.length) {
-      return res.status(400).json(fail('VALIDATION_ERROR', 'Invalid internship data', errors));
+      return res.status(400).json(
+        fail('VALIDATION_ERROR', 'Invalid internship data', errors)
+      );
     }
 
     const existing = db.prepare(
@@ -126,15 +158,19 @@ params.push(q, q, q, q);
     ).get(req.body.id);
 
     if (existing) {
-      return res.status(409).json(fail('CONFLICT', 'Internship ID already exists'));
+      return res.status(409).json(
+        fail('CONFLICT', 'Internship ID already exists')
+      );
     }
 
     const placeholders = COLUMNS.map(() => '?').join(', ');
-    const result = db.prepare(
+
+    db.prepare(
       `INSERT INTO internships (${COLUMNS.join(', ')}) VALUES (${placeholders})`
     ).run(...toRow(req.body));
 
     res.location(`/api/internships/${req.body.id}`);
+
     const row = db.prepare(
       'SELECT * FROM internships WHERE id = ?'
     ).get(req.body.id);
@@ -149,13 +185,17 @@ params.push(q, q, q, q);
     ).get(req.params.id);
 
     if (!oldRow) {
-      return res.status(404).json(fail('NOT_FOUND', 'Internship not found'));
+      return res.status(404).json(
+        fail('NOT_FOUND', 'Internship not found')
+      );
     }
 
     const errors = validateInternship(req.body, { partial: true });
 
     if (errors.length) {
-      return res.status(400).json(fail('VALIDATION_ERROR', 'Invalid internship data', errors));
+      return res.status(400).json(
+        fail('VALIDATION_ERROR', 'Invalid internship data', errors)
+      );
     }
 
     const updated = {
@@ -164,12 +204,17 @@ params.push(q, q, q, q);
     };
 
     const updateColumns = COLUMNS.filter(c => c !== 'id');
+
     const values = updateColumns.map(c => {
       const value = updated[c];
+
       if (c === 'skills') return JSON.stringify(value);
       if (c === 'applications_open') return value === false ? 0 : 1;
-      return value ?? (c === 'summary' || c === 'team' ? '' :
-        c === 'organisation' ? 'Tarang Learning Collective' : null);
+
+      return value ?? (
+        c === 'summary' || c === 'team' ? '' :
+        c === 'organisation' ? 'Tarang Learning Collective' : null
+      );
     });
 
     db.prepare(
@@ -190,7 +235,9 @@ params.push(q, q, q, q);
     ).run(req.params.id);
 
     if (result.changes === 0) {
-      return res.status(404).json(fail('NOT_FOUND', 'Internship not found'));
+      return res.status(404).json(
+        fail('NOT_FOUND', 'Internship not found')
+      );
     }
 
     return res.status(204).end();
@@ -198,17 +245,30 @@ params.push(q, q, q, q);
 
   // Unknown routes
   app.use((req, res) => {
-    res.status(404).json(fail('NOT_FOUND', 'Route not found'));
+    res.status(404).json(
+      fail('NOT_FOUND', 'Route not found')
+    );
   });
 
   // Error handling
   app.use((err, req, res, next) => {
     if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-      return res.status(400).json(fail('BAD_JSON', 'Invalid JSON body'));
+      return res.status(400).json(
+        fail('BAD_JSON', 'Invalid JSON body')
+      );
+    }
+
+    if (err.status === 413) {
+      return res.status(413).json(
+        fail('PAYLOAD_TOO_LARGE', 'Request body is too large')
+      );
     }
 
     console.error(err);
-    res.status(500).json(fail('INTERNAL_ERROR', 'Internal server error'));
+
+    res.status(500).json(
+      fail('INTERNAL_ERROR', 'Internal server error')
+    );
   });
 
   return app;

@@ -1,0 +1,4 @@
+/* Bring your Task 1 styles here, plus: */
+.error { color: #b42318; margin: 4px 0 0; }
+[aria-invalid="true"] { border-color: #b42318; }
+button[disabled] { opacity: .6; cursor: progress; }
